@@ -38,7 +38,7 @@ def home():
 <section><h2>2. Réglages inspirés de Lightroom</h2><div id="sliders"></div><button onclick="reset()">Réglages auto</button></section>
 <button onclick="go()">Lancer la retouche</button><div id="out"></div>
 <script>
-const defs=[['exposure','Exposition',-2,2,.05,0],['contrast','Contraste',-50,50,1,8],['highlights','Hautes lumières',-100,100,1,-42],['shadows','Ombres',-100,100,1,32],['whites','Blancs',-100,100,1,2],['blacks','Noirs',-100,100,1,-7],['temperature','Température',-50,50,1,0],['tint','Teinte',-50,50,1,0],['vibrance','Vibrance',-100,100,1,14],['saturation','Saturation',-100,100,1,1],['clarity','Clarté',0,100,1,10],['sharpening','Netteté',0,150,1,35]];
+const defs=[['exposure','Exposition',-2,2,.05,0.25],['contrast','Contraste',-50,50,1,12],['highlights','Hautes lumières',-100,100,1,-18],['shadows','Ombres',-100,100,1,28],['whites','Blancs',-100,100,1,12],['blacks','Noirs',-100,100,1,-10],['temperature','Température',-50,50,1,-12],['tint','Teinte',-50,50,1,0],['vibrance','Vibrance',-100,100,1,24],['saturation','Saturation',-100,100,1,7],['clarity','Clarté',0,100,1,8],['sharpening','Netteté',0,150,1,45]];
 const host=document.getElementById('sliders');
 for(const [id,label,min,max,step,val] of defs){const row=document.createElement('div'),l=document.createElement('label'),span=document.createElement('span'),v=document.createElement('span'),input=document.createElement('input');l.append(span,v);span.textContent=label;v.textContent=val;input.type='range';input.id=id;input.min=min;input.max=max;input.step=step;input.value=val;input.oninput=()=>v.textContent=input.value;row.append(l,input);host.append(row)}
 function reset(){for(const [id,label,min,max,step,val] of defs){const el=document.getElementById(id);el.value=val;el.previousSibling.lastChild.textContent=val}}
@@ -52,10 +52,10 @@ def health():
 @app.post("/api/preview")
 async def preview(
     files:list[UploadFile]=File(...), x_bot_key:str|None=Header(default=None),
-    exposure:float=Form(0),contrast:float=Form(8),highlights:float=Form(-42),
-    shadows:float=Form(32),whites:float=Form(2),blacks:float=Form(-7),
-    temperature:float=Form(0),tint:float=Form(0),vibrance:float=Form(14),
-    saturation:float=Form(1),clarity:float=Form(10),sharpening:float=Form(35)
+    exposure:float=Form(0.25),contrast:float=Form(12),highlights:float=Form(-18),
+    shadows:float=Form(28),whites:float=Form(12),blacks:float=Form(-10),
+    temperature:float=Form(-12),tint:float=Form(0),vibrance:float=Form(24),
+    saturation:float=Form(7),clarity:float=Form(8),sharpening:float=Form(45)
 ):
     verify_access(x_bot_key)
     cleanup_jobs()
