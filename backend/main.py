@@ -4,7 +4,7 @@ from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel
 from .processor import open_photo, retouch_preview, encode_jpeg
 
-app=FastAPI(title="AI Photoshop Studio Bot Pro",version="0.3.0")
+app=FastAPI(title="AI Photoshop Studio Bot Pro",version="0.3.1")
 jobs={}
 MAX_FILES=10
 MAX_FILE_BYTES=12*1024*1024
@@ -15,11 +15,12 @@ class Approval(BaseModel):
     approved: bool
 
 def verify_access(x_bot_key: str | None):
-    expected=os.getenv("BOT_ACCESS_KEY")
+    expected=(os.getenv("BOT_ACCESS_KEY") or "").strip()
+    supplied=(x_bot_key or "").strip()
     if not expected:
         raise HTTPException(503,"Le propriétaire doit configurer BOT_ACCESS_KEY dans les variables d'environnement.")
-    if not x_bot_key or not secrets.compare_digest(x_bot_key,expected):
-        raise HTTPException(401,"Clé d'accès incorrecte.")
+    if not supplied or not secrets.compare_digest(supplied,expected):
+        raise HTTPException(401,"Clé d'accès incorrecte. Vérifie BOT_ACCESS_KEY dans Render et réessaie.")
 
 def cleanup_jobs():
     now=time.time()
@@ -41,12 +42,12 @@ const defs=[['exposure','Exposition',-2,2,.05,.20],['contrast','Contraste',-50,5
 const host=document.getElementById('sliders');
 for(const [id,label,min,max,step,val] of defs){const row=document.createElement('div'),l=document.createElement('label'),span=document.createElement('span'),v=document.createElement('span'),input=document.createElement('input');l.append(span,v);span.textContent=label;v.textContent=val;input.type='range';input.id=id;input.min=min;input.max=max;input.step=step;input.value=val;input.oninput=()=>v.textContent=input.value;row.append(l,input);host.append(row)}
 function reset(){for(const [id,label,min,max,step,val] of defs){const el=document.getElementById(id);el.value=val;el.previousSibling.lastChild.textContent=val}}
-async function go(){const key=document.getElementById('key').value;if(!key){alert('Entre ta clé privée.');return}const fs=document.getElementById('f').files;if(!fs.length||fs.length>10){alert('Choisis entre 1 et 10 photos.');return}const d=new FormData();for(const f of fs)d.append('files',f);for(const [id] of defs)d.append(id,document.getElementById(id).value);const r=await fetch('/api/preview',{method:'POST',headers:{'X-Bot-Key':key},body:d}),j=await r.json();if(!r.ok){alert(j.detail||'Erreur');return}const out=document.getElementById('out');out.innerHTML='<h2>3. Vérifier et exporter</h2>';for(const x of j.items){const s=document.createElement('section'),h=document.createElement('h3'),im=document.createElement('img'),b=document.createElement('button');h.textContent=x.filename;im.src='data:image/jpeg;base64,'+x.preview;b.textContent='Valider et exporter';b.onclick=async()=>{const a=await fetch('/api/approve/'+x.id,{method:'POST',headers:{'Content-Type':'application/json','X-Bot-Key':key},body:JSON.stringify({approved:true})});if(!a.ok){alert((await a.json()).detail||'Export impossible');return}const blob=await a.blob(),u=URL.createObjectURL(blob),link=document.createElement('a');link.href=u;link.download=x.filename.replace(/\.[^.]+$/,'')+'_retouched.jpg';link.click();URL.revokeObjectURL(u)};s.append(h,im,b);out.append(s)}}
+async function go(){const key=document.getElementById('key').value.trim();if(!key){alert('Entre ta clé privée.');return}const fs=document.getElementById('f').files;if(!fs.length||fs.length>10){alert('Choisis entre 1 et 10 photos.');return}const d=new FormData();for(const f of fs)d.append('files',f);for(const [id] of defs)d.append(id,document.getElementById(id).value);const r=await fetch('/api/preview',{method:'POST',headers:{'X-Bot-Key':key},body:d}),j=await r.json();if(!r.ok){alert(j.detail||'Erreur');return}const out=document.getElementById('out');out.innerHTML='<h2>3. Vérifier et exporter</h2>';for(const x of j.items){const s=document.createElement('section'),h=document.createElement('h3'),im=document.createElement('img'),b=document.createElement('button');h.textContent=x.filename;im.src='data:image/jpeg;base64,'+x.preview;b.textContent='Valider et exporter';b.onclick=async()=>{const a=await fetch('/api/approve/'+x.id,{method:'POST',headers:{'Content-Type':'application/json','X-Bot-Key':key},body:JSON.stringify({approved:true})});if(!a.ok){alert((await a.json()).detail||'Export impossible');return}const blob=await a.blob(),u=URL.createObjectURL(blob),link=document.createElement('a');link.href=u;link.download=x.filename.replace(/\.[^.]+$/,'')+'_retouched.jpg';link.click();URL.revokeObjectURL(u)};s.append(h,im,b);out.append(s)}}
 </script></body></html>"""
 
 @app.get("/health")
 def health():
-    return {"status":"ok","version":"0.3.0"}
+    return {"status":"ok","version":"0.3.1"}
 
 @app.post("/api/preview")
 async def preview(
