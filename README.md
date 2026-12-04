@@ -2,9 +2,10 @@
 
 Prototype de retouche photo accessible depuis un navigateur Android.
 
-## Fonctions du prototype 0.4 (expérimental)
+## Fonctions du prototype 0.5 (expérimental)
 - Import de 1 à 10 photos par lot (12 Mo maximum par photo, 60 Mo par lot).
 - Base tonale adaptative calculée séparément pour chaque photo, puis corrections manuelles inspirées de Lightroom.
+- Comparaison côte à côte de l'original et de l'aperçu retouché avant validation.
 - Balance des blancs automatique très modérée, récupération tonale des ombres/hautes lumières, vibrance, contraste local et netteté modérée.
 - Aperçu et validation obligatoire avant export JPEG.
 - Aperçu et validation obligatoire avant export JPEG.
@@ -35,4 +36,4 @@ uvicorn backend.main:app --host 0.0.0.0 --port 8000
 Puis ouvrir http://127.0.0.1:8000.
 
 ## Limites et sécurité
-Cette version est un prototype expérimental, pas un service professionnel prêt pour les clients. Les corrections adaptatives restent globales : elles ne font pas encore de masques locaux ni de retouche de peau sélective, de réduction avancée du bruit, de correction optique, de profils caméra/objectif calibrés ou de gestion complète des couleurs ICC. Les résultats doivent être vérifiés photo par photo ; l'équilibre automatique des couleurs peut ne pas convenir à toutes les scènes. Le décodage RAW dépend de LibRaw. Le service conserve les aperçus en mémoire, non sur un stockage durable ; ils peuvent disparaître au redémarrage. Le plan gratuit Render se met en veille après 15 minutes sans trafic et son système de fichiers est éphémère. Ne pas y traiter de photos clients confidentielles ni l'utiliser en production avant ajout d'un stockage sécurisé, d'une authentification renforcée, de tests et d'une infrastructure adaptée.
+Cette version est un prototype expérimental, pas un service professionnel prêt pour les clients. Les corrections adaptatives restent globales et volontairement modérées : elles ne font pas encore de masques locaux ni de retouche de peau sélective, de réduction avancée du bruit, de correction optique, de profils caméra/objectif calibrés ou de gestion complète des couleurs ICC. Les résultats doivent être vérifiés photo par photo ; l'équilibre automatique des couleurs peut ne pas convenir à toutes les scènes. Le décodage RAW dépend de LibRaw. Le service conserve les aperçus en mémoire, non sur un stockage durable ; ils peuvent disparaître au redémarrage. Le plan gratuit Render se met en veille après 15 minutes sans trafic et son système de fichiers est éphémère. Ne pas y traiter de photos clients confidentielles ni l'utiliser en production avant ajout d'un stockage sécurisé, d'une authentification renforcée, de tests et d'une infrastructure adaptée.
