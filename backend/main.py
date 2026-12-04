@@ -47,15 +47,15 @@ async function go(){const key=document.getElementById('key').value.trim();if(!ke
 
 @app.get("/health")
 def health():
-    return {"status":"ok","version":"0.4.0"}
+    return {"status":"ok","version":"0.5.0"}
 
 @app.post("/api/preview")
 async def preview(
     files:list[UploadFile]=File(...), x_bot_key:str|None=Header(default=None),
-    exposure:float=Form(0.20),contrast:float=Form(8),highlights:float=Form(-18),
-    shadows:float=Form(18),whites:float=Form(5),blacks:float=Form(-5),
-    temperature:float=Form(0),tint:float=Form(0),vibrance:float=Form(12),
-    saturation:float=Form(3),clarity:float=Form(8),sharpening:float=Form(18)
+    exposure:float=Form(0),contrast:float=Form(8),highlights:float=Form(-42),
+    shadows:float=Form(32),whites:float=Form(2),blacks:float=Form(-7),
+    temperature:float=Form(0),tint:float=Form(0),vibrance:float=Form(14),
+    saturation:float=Form(1),clarity:float=Form(10),sharpening:float=Form(35)
 ):
     verify_access(x_bot_key)
     cleanup_jobs()
@@ -69,10 +69,13 @@ async def preview(
         total+=len(data)
         if len(data)>MAX_FILE_BYTES: raise HTTPException(413,f"Photo trop volumineuse : {name} (12 Mo maximum).")
         if total>MAX_BATCH_BYTES: raise HTTPException(413,"Le lot dépasse 60 Mo.")
-        try: result=encode_jpeg(retouch_preview(open_photo(data,name),settings))
+        try:
+            original_image=open_photo(data,name)
+            original_preview=encode_jpeg(original_image)
+            result=encode_jpeg(retouch_preview(original_image,settings))
         except Exception as e: raise HTTPException(422,f"Traitement impossible pour {name}: {e}")
         ident=str(uuid.uuid4());jobs[ident]={"data":result,"created":time.time(),"filename":name}
-        items.append({"id":ident,"filename":name,"preview":base64.b64encode(result).decode()})
+        items.append({"id":ident,"filename":name,"original":base64.b64encode(original_preview).decode(),"preview":base64.b64encode(result).decode()})
     return {"items":items}
 
 @app.post("/api/approve/{ident}")
