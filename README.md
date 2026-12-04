@@ -37,3 +37,13 @@ Puis ouvrir http://127.0.0.1:8000.
 
 ## Limites et sécurité
 Cette version est un prototype expérimental, pas un service professionnel prêt pour les clients. Les corrections adaptatives restent globales et volontairement modérées : elles ne font pas encore de masques locaux ni de retouche de peau sélective, de réduction avancée du bruit, de correction optique, de profils caméra/objectif calibrés ou de gestion complète des couleurs ICC. Les résultats doivent être vérifiés photo par photo ; l'équilibre automatique des couleurs peut ne pas convenir à toutes les scènes. Le décodage RAW dépend de LibRaw. Le service conserve les aperçus en mémoire, non sur un stockage durable ; ils peuvent disparaître au redémarrage. Le plan gratuit Render se met en veille après 15 minutes sans trafic et son système de fichiers est éphémère. Ne pas y traiter de photos clients confidentielles ni l'utiliser en production avant ajout d'un stockage sécurisé, d'une authentification renforcée, de tests et d'une infrastructure adaptée.
+
+
+## Moteur de retouche 0.7.0
+- Réglages HSL sélectifs pour huit familles de couleurs (teinte, saturation, luminance).
+- Détection de visages de face et éclaircissement local progressif, sans modification géométrique ni génération de traits.
+- Compression plus douce des hautes lumières pour limiter l'écrêtage.
+- Réduction du bruit par filtre bilatéral avec protection des contours.
+- Netteté et microcontraste modulés pour limiter l'accentuation de la peau.
+
+Limites : la détection faciale Haar peut manquer les visages de profil, petits ou partiellement masqués. Dans ce cas, l'éclaircissement local du visage est volontairement omis. Le rendu doit être contrôlé sur chaque photo avant export. Ce moteur n'est pas encore équivalent à un flux RAW/masques professionnels de Lightroom ou Photoshop.
