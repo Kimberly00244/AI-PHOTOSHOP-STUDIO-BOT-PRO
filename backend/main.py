@@ -47,7 +47,7 @@ async function go(){const key=document.getElementById('key').value.trim();if(!ke
 
 @app.get("/health")
 def health():
-    return {"status":"ok","version":"0.3.1"}
+    return {"status":"ok","version":"0.4.0"}
 
 @app.post("/api/preview")
 async def preview(
