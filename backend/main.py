@@ -4,7 +4,7 @@ from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel
 from .processor import open_photo, retouch_preview, encode_jpeg
 
-app=FastAPI(title="AI Photoshop Studio Bot Pro",version="0.3.1")
+app=FastAPI(title="AI Photoshop Studio Bot Pro",version="0.4.0")
 jobs={}
 MAX_FILES=10
 MAX_FILE_BYTES=12*1024*1024
@@ -32,13 +32,13 @@ def cleanup_jobs():
 def home():
     return """<!doctype html><html lang="fr"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Photoshop Studio Bot Pro</title>
 <style>body{font:16px system-ui;max-width:850px;margin:20px auto;padding:16px;background:#10131a;color:#f6f6f6}section{background:#202632;padding:14px;border-radius:12px;margin:16px 0}label{display:flex;justify-content:space-between;margin-top:12px}input[type=range]{width:100%}input[type=password]{width:95%;padding:12px}button{padding:12px 16px;margin:8px 5px 8px 0;border:0;border-radius:8px;background:#c99b45;color:#171717;font-weight:700}img{max-width:100%;border-radius:8px}</style>
-<body><h1>AI PHOTOSHOP STUDIO BOT PRO</h1><p>Retouche studio — aperçu et validation avant export.</p>
+<body><h1>AI PHOTOSHOP STUDIO BOT PRO</h1><p>Retouche adaptative — corrections de tonalité par photo, aperçu et validation avant export. Version expérimentale 0.4.</p>
 <section><h2>Clé privée d'accès</h2><input id="key" type="password" autocomplete="off" placeholder="Entre ta clé d'accès privée"><p>Ne partage jamais cette clé.</p></section>
 <section><h2>1. Importer les photos</h2><p>Maximum 10 photos par lot, 12 Mo par photo et 60 Mo par lot.</p><input id="f" type="file" accept="image/*,.dng,.cr2,.cr3,.nef,.arw,.raf,.rw2,.orf" multiple></section>
 <section><h2>2. Réglages inspirés de Lightroom</h2><div id="sliders"></div><button onclick="reset()">Réglages auto</button></section>
 <button onclick="go()">Lancer la retouche</button><div id="out"></div>
 <script>
-const defs=[['exposure','Exposition',-2,2,.05,.20],['contrast','Contraste',-50,50,1,8],['highlights','Hautes lumières',-100,100,1,-18],['shadows','Ombres',-100,100,1,18],['whites','Blancs',-100,100,1,5],['blacks','Noirs',-100,100,1,-5],['temperature','Température',-50,50,1,0],['tint','Teinte',-50,50,1,0],['vibrance','Vibrance',-100,100,1,12],['saturation','Saturation',-100,100,1,3],['clarity','Clarté',0,100,1,8],['sharpening','Netteté',0,150,1,18]];
+const defs=[['exposure','Exposition',-2,2,.05,.05],['contrast','Contraste',-50,50,1,4],['highlights','Hautes lumières',-100,100,1,-25],['shadows','Ombres',-100,100,1,22],['whites','Blancs',-100,100,1,3],['blacks','Noirs',-100,100,1,-4],['temperature','Température',-50,50,1,0],['tint','Teinte',-50,50,1,0],['vibrance','Vibrance',-100,100,1,10],['saturation','Saturation',-100,100,1,0],['clarity','Clarté',0,100,1,5],['sharpening','Netteté',0,150,1,22]];
 const host=document.getElementById('sliders');
 for(const [id,label,min,max,step,val] of defs){const row=document.createElement('div'),l=document.createElement('label'),span=document.createElement('span'),v=document.createElement('span'),input=document.createElement('input');l.append(span,v);span.textContent=label;v.textContent=val;input.type='range';input.id=id;input.min=min;input.max=max;input.step=step;input.value=val;input.oninput=()=>v.textContent=input.value;row.append(l,input);host.append(row)}
 function reset(){for(const [id,label,min,max,step,val] of defs){const el=document.getElementById(id);el.value=val;el.previousSibling.lastChild.textContent=val}}
